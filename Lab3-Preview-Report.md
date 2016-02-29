@@ -12,9 +12,12 @@ how to recompile the kernel and how to do root filesystem modification
 
 5.GCC(GNU Compiler Collection)一套編程語言編譯器.
 
-**Related parts of our lab**
+**Related parts of our lab:**
 我們需要使用到GCC這個東西當作一個toolchain的工具，
+
 然後用一些指令讓kernel recompile
+
+然後Cross-compile the OpenCV
 
 
 
