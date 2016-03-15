@@ -1,4 +1,4 @@
-****Topics**
+**Topic1**
 
 Accelerometers
 
@@ -17,7 +17,7 @@ Accelerometers
 
 能不能直接在board上展示三軸加速器的偵測結果?
 
-**Topics**
+**Topic2**
 
 Web framework like ruby on rails, django, etc.
 
