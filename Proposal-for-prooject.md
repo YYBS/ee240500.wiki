@@ -18,6 +18,7 @@ Objective：
 
 **Schematic or flow diagram of your system**
 
+![image](https://cloud.githubusercontent.com/assets/17350859/13905307/267f579e-eef7-11e5-82c4-c5e223dadf21.png)
 
 
 **問題:**
