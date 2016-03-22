@@ -18,4 +18,4 @@ Root file system build tools (do not limited to Linux or Yocto)
 # Questions about the topic or our lab
 1. What is git?還是看不太懂
 1. what is custom layer?why do we perform it?
-1. 6提到的Package是什麼意思?
+1. 1-6提到的Package是什麼意思?
