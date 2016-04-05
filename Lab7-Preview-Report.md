@@ -10,12 +10,12 @@ Source code debugger
 
 3.gdbserver is a computer program that makes it possible to remotely debug other programs.[1] Running on the same system as the program to be debugged, it allows the GNU Debugger to connect from another system; that is, only the executable to be debugged needs to be resident on the target system ("target"), while the source code and a copy of the binary file to be debugged reside on the developer’s local computer ("host"). The connection can be either TCP or a serial line
 # Related parts of our lab
-For the topic, write an explanation about how or why we use related technology in the lab.
+我們要在不同系統上執行debug程式
 
 # Questions about the topic or our lab
 1. 不太懂gdbserver，為什麼debug要在其他系統做?這樣有什麼好處嗎
 
-You can check this website for an example of a preview report.
+
 # Topics
 System emulator (e.g., QEMU)
 
@@ -29,9 +29,8 @@ System mode模擬模式，亦即是系統模式。QEMU能模擬整個電腦系�
 1. GNU是一個自由作業系統，其內容軟體完全以GPL方式釋出。這個作業系統是GNU計劃的主要目標，名稱來自GNU's Not Unix!的遞迴縮寫，因為GNU的設計類似Unix，但它不包含具著作權的Unix代碼。GNU的創始人，理察·馬修·斯托曼，將GNU視為「達成社會目的技術方法」。
 
 # Related parts of our lab
-For the topic, write an explanation about how or why we use related technology in the lab.
+我們利用QEMU來模擬不同環境
 
 # Questions about the topic or our lab
-List all your questions about the topic or our lab.
+系統模擬什麼時候很重要?
 
-You can check this website for an example of a preview report.
