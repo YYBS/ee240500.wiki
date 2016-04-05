@@ -5,7 +5,9 @@ Source code debugger
 1. OProfile是Linux內核支援的一種效能分析機制。
 它在時鐘中斷處理入口處建立監測點，記錄被中斷的上下文現場，由配套的使用者態的工具oprof_start負責在使用者態收集資料，opreport則分析資料並給出分析報告。
 通過這個工具，開發人員可以得知一個程式的瓶頸在哪裡，進而指導代碼最佳化。
+
 2.典型的除錯器通常能夠在程式執行時擁有以下這些功能，例如單步執行（single-stepping）、利用中斷點（breakpoint）使程式遇到各種種類的事件（event）時停止（breaking）（一般用於使程式停止在想要檢查的狀態）、以及追蹤某些變數的變化。有些除錯器也有能力在想要除錯的程式在執行狀態時，去改變它的狀態，而不僅僅只是用來觀察而己。
+
 3.gdbserver is a computer program that makes it possible to remotely debug other programs.[1] Running on the same system as the program to be debugged, it allows the GNU Debugger to connect from another system; that is, only the executable to be debugged needs to be resident on the target system ("target"), while the source code and a copy of the binary file to be debugged reside on the developer’s local computer ("host"). The connection can be either TCP or a serial line
 # Related parts of our lab
 For the topic, write an explanation about how or why we use related technology in the lab.
