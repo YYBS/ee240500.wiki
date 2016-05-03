@@ -13,5 +13,5 @@ IDE通常包括程式語言編輯器、自動構建工具、通常還包括除�
 我們利用  Propeller C 來操作各種元件。
 
 # Questions about the topic or our lab
-什麼是 SimpleIDE  ?
-為什麼Speech Synthesis裡，要用Synthesis這個意思?
+1. 什麼是 SimpleIDE  ?
+1. 為什麼Speech Synthesis裡，要用Synthesis這個意思?
