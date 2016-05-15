@@ -12,8 +12,8 @@ TSP的目的find a minimum TSP (Travelling Salesman Problem) tour，就是圖上
 1. TSP演算法的精簡化，一般來說用branch and bound的方法就能找出來，但是這方法可能比較慢。
 # List of software or hardware components:
 
-1. Nitrogen6X board
+* Nitrogen6X board
 
-1. webcam
+* webcam
 
-1. 車車
+* 車車
