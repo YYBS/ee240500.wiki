@@ -14,7 +14,7 @@ TSP的目的find a minimum TSP (Travelling Salesman Problem) tour，就是圖上
 ## 影片demo
 https://www.youtube.com/watch?v=YKK04VTwRe0&feature=youtu.be
 # #code
-1. 版子上跑的code
+版子上跑的code
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h> 
