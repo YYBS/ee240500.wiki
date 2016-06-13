@@ -15,18 +15,18 @@ https://www.youtube.com/watch?v=YKK04VTwRe0&feature=youtu.be
 我的部分主要負責演算法和Xbee和車子的控制。
 1. 版子上跑的code
 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h> 
-#include <math.h>
-#include <fcntl.h>
-#include <termios.h>
-#include <string.h>
-#include <unistd.h>
-#include <errno.h>
-#include <stdbool.h>
-#include <limits.h>
-#include <sys/select.h>
+ #include <stdio.h>
+ #include <string.h>
+ #include <stdlib.h> 
+ #include <math.h>
+ #include <fcntl.h>
+ #include <termios.h>
+ #include <string.h>
+ #include <unistd.h>
+ #include <errno.h>
+ #include <stdbool.h>
+ #include <limits.h>
+ #include <sys/select.h>
 
 #define BUFLEN (255)
 #define ZDEBUG (1)
