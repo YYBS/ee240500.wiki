@@ -1,4 +1,4 @@
-``# TITLE
+# TITLE
 TSP智慧型自走車
 # Introduction
 TSP的目的find a minimum TSP (Travelling Salesman Problem) tour，就是圖上有幾個城鎮，而商人要搭著車車跑過所有城鎮的最短路徑。 實現方法，舉例:用紅色圓形當作起始城鎮和終點城鎮，而藍色圓形當過境城市，兩個城鎮間用綠色線條代表路徑。
@@ -15,436 +15,436 @@ TSP的目的find a minimum TSP (Travelling Salesman Problem) tour，就是圖上
 https://www.youtube.com/watch?v=YKK04VTwRe0&feature=youtu.be
 # #code
 版子上跑的code
-`#include <stdio.h>
-#include <string.h>
-#include <stdlib.h> 
-#include <math.h>
-#include <fcntl.h>
-#include <termios.h>
-#include <string.h>
-#include <unistd.h>
-#include <errno.h>
-#include <stdbool.h>
-#include <limits.h>
-#include <sys/select.h>
+`#include <stdio.h>`
+`#include <string.h>`
+`#include <stdlib.h> `
+`#include <math.h>`
+`#include <fcntl.h>`
+`#include <termios.h>`
+`#include <string.h>`
+`#include <unistd.h>`
+`#include <errno.h>`
+`#include <stdbool.h>`
+`#include <limits.h>`
+`#include <sys/select.h>`
 
-#define BUFLEN (255)
-#define ZDEBUG (1)
+`#define BUFLEN (255)`
+`#define ZDEBUG (1)`
 
-#define  PI 3.141591 
-int now_angle = 0;
-int road[20] = {1};   //debug
-int road_s[20] = {1};
-int v[50][50] = {0};  //road weight
-int min_length = 9999999;
+`#define  PI 3.141591 `
+`int now_angle = 0;`
+`int road[20] = {1};   //debug`
+`int road_s[20] = {1};`
+`int v[50][50] = {0};  //road weight`
+`int min_length = 9999999;`
 
 
-int main (int argc, char *argv[]) {
-	int serial_d;
-	speed_t speed;
-	struct termios soptions, soptions_org;
-	char command;
-	unsigned char send_buf[BUFLEN];
-	unsigned char recv_buf[BUFLEN];
-	int sent_c, recv_c;
-	//no port specified
-	if (argc == 1) {
-		printf("Parameter: /dev/ttyUSB0 [command]\n");
-		printf("\"/dev/ttyUSB0\" is a USB serial device to support serial control.\n");
-		return 1;
-	}
+`int main (int argc, char *argv[]) {`
+	`int serial_d;`
+	`speed_t speed;`
+	`struct termios soptions, soptions_org;`
+	`char command;`
+	`unsigned char send_buf[BUFLEN];`
+	`unsigned char recv_buf[BUFLEN];`
+	`int sent_c, recv_c;`
+	`//no port specified`
+	`if (argc == 1) {`
+		`printf("Parameter: /dev/ttyUSB0 [command]\n");`
+		`printf("\"/dev/ttyUSB0\" is a USB serial device to support serial control.\n");`
+		`return 1;`
+	`}`
 
-	serial_d = openserial(argv[1]);
-	if (serial_d == -1) return 1;
+	`serial_d = openserial(argv[1]);`
+	`if (serial_d == -1) return 1;`
 
-	// ----- Begin of setup serial ports
-	tcgetattr(serial_d, &soptions_org);
-	tcgetattr(serial_d, &soptions);
+	`// ----- Begin of setup serial ports`
+	`tcgetattr(serial_d, &soptions_org);`
+	`tcgetattr(serial_d, &soptions);`
 
-	speed = B9600; // Speed options: B19200, B38400, B57600, B115200
-	cfsetispeed(&soptions, speed);
-	cfsetospeed(&soptions, speed);
+	`speed = B9600; // Speed options: B19200, B38400, B57600, B115200`
+	`cfsetispeed(&soptions, speed);`
+	`cfsetospeed(&soptions, speed);`
 
-	// Enable the reciver and set local mode...
-	soptions.c_cflag |= ( CLOCAL | CREAD );
-	// Setting Parity Checking (8N1)
-	soptions.c_cflag &= ~PARENB;
-	soptions.c_cflag &= ~CSTOPB;
-	soptions.c_cflag &= ~CSIZE;
-	soptions.c_cflag |= CS8;
+	`// Enable the reciver and set local mode...`
+	`soptions.c_cflag |= ( CLOCAL | CREAD );`
+	`// Setting Parity Checking (8N1)`
+	`soptions.c_cflag &= ~PARENB;`
+	`soptions.c_cflag &= ~CSTOPB;`
+	`soptions.c_cflag &= ~CSIZE;`
+	`soptions.c_cflag |= CS8;`
 
-	// Local setting
-	//soptions.c_lflag = (ICANON | ECHO | ECHOE); //canonical
-	soptions.c_lflag =  ~(ICANON | ECHO | ECHOE | ISIG); //noncanonical
+	`// Local setting`
+	`//soptions.c_lflag = (ICANON | ECHO | ECHOE); //canonical`
+	`soptions.c_lflag =  ~(ICANON | ECHO | ECHOE | ISIG); //noncanonical`
 
-	// Input setting
-	//soptions.c_iflag |= (IXON | IXOFF | IXANY); //software flow control
-	soptions.c_iflag |= (INPCK | ISTRIP);
-	soptions.c_iflag = IGNPAR;
+	`// Input setting`
+	`//soptions.c_iflag |= (IXON | IXOFF | IXANY); //software flow control`
+	`soptions.c_iflag |= (INPCK | ISTRIP);`
+	`soptions.c_iflag = IGNPAR;`
 
-	// Output setting
-	soptions.c_oflag = 0;
-	soptions.c_oflag &= ~OPOST;
+	`// Output setting`
+	`soptions.c_oflag = 0;`
+	`soptions.c_oflag &= ~OPOST;`
 
-	// Read options
-	soptions.c_cc[VTIME] = 0;
-	soptions.c_cc[VMIN] = 1; //transfer at least 1 character or block
+	`// Read options`
+	`soptions.c_cc[VTIME] = 0;`
+	`soptions.c_cc[VMIN] = 1; //transfer at least 1 character or block`
 
-	// Apply setting
-	tcsetattr(serial_d, TCSANOW, &soptions);
-	// ----- End of setup serial ports
-////////////////////////////////////////////////////////////////////////////////////////
-	int angle_out;
-	int *have_gone;
-	int *x_addr;
-	int *y_addr;
-	int Q;
-	int ith,jth,go_length;
-	char tag[4]={'0'};
-    int n;
-    int c1,c2,c3;
-    int j,i;
-    FILE *in_file_1 = fopen("citydist.txt", "r"); // read only
-    if(!in_file_1){
-		printf("error input!\n");
-		return -1;
-	}
-	FILE *in_file_2 = fopen("citynum.txt", "r"); // read only
-    if(!in_file_2){
-		printf("error input!\n");
-		return -1;
-	}
-	//read file_1
-	fscanf(in_file_1, "%d", &c1);
-	n = c1;
-	have_gone  = (int*)malloc((n+1)*sizeof(int));
-	while (1){
-		fscanf(in_file_1, "%d%d%d", &c1, &c2, &c3);
-		if(feof(in_file_1))break;
-		v[c1][c2] = c3;
-		v[c2][c1] = c3;
-	}
-	fclose(in_file_1);
-	trace(0,have_gone,0,1,n);
-	if(road[n]!=1){
-		printf("fail\n");
-		return 0;
-	}
-	fscanf(in_file_2, "%d", &c1);
-	n = c1;
-	x_addr  = (int*)malloc((n+1)*sizeof(int));
-	y_addr  = (int*)malloc((n+1)*sizeof(int));
-	while (1){
-		fscanf(in_file_2, "%d%d%d", &c1, &c2, &c3);
-		if(feof(in_file_2))break;
-		x_addr[c1] = c2;
-		y_addr[c1] = c3;
-	}
-	fclose(in_file_2);
-	for(i = 1;i <=n;i++){  //debug
-	printf("%d  (%d,%d)\n",i,x_addr[i],y_addr[i]);
-	}
+	`// Apply setting`
+	`tcsetattr(serial_d, TCSANOW, &soptions);`
+	`// ----- End of setup serial ports`
+`////////////////////////////////////////////////////////////////////////////////////////`
+	`int angle_out;`
+	`int *have_gone;`
+	`int *x_addr;`
+	`int *y_addr;`
+	`int Q;`
+	`int ith,jth,go_length;`
+	`char tag[4]={'0'};`
+    `int n;`
+    `int c1,c2,c3;`
+    `int j,i;`
+    `FILE *in_file_1 = fopen("citydist.txt", "r"); // read only`
+    `if(!in_file_1){`
+		`printf("error input!\n");`
+		`return -1;`
+	`}`
+	`FILE *in_file_2 = fopen("citynum.txt", "r"); // read only`
+    `if(!in_file_2){`
+		`printf("error input!\n");`
+		`return -1;`
+	`}`
+	`//read file_1`
+	`fscanf(in_file_1, "%d", &c1);`
+	`n = c1;`
+	`have_gone  = (int*)malloc((n+1)*sizeof(int));`
+	`while (1){`
+		`fscanf(in_file_1, "%d%d%d", &c1, &c2, &c3);`
+		`if(feof(in_file_1))break;`
+		`v[c1][c2] = c3;`
+		`v[c2][c1] = c3;`
+	`}`
+	`fclose(in_file_1);`
+	`trace(0,have_gone,0,1,n);`
+	`if(road[n]!=1){`
+		`printf("fail\n");`
+		`return 0;`
+	`}`
+	`fscanf(in_file_2, "%d", &c1);`
+	`n = c1;`
+	`x_addr  = (int*)malloc((n+1)*sizeof(int));`
+	`y_addr  = (int*)malloc((n+1)*sizeof(int));`
+	`while (1){`
+		`fscanf(in_file_2, "%d%d%d", &c1, &c2, &c3);`
+		`if(feof(in_file_2))break;`
+		`x_addr[c1] = c2;`
+		`y_addr[c1] = c3;`
+	`}`
+	`fclose(in_file_2);`
+	`for(i = 1;i <=n;i++){  //debug`
+	`printf("%d  (%d,%d)\n",i,x_addr[i],y_addr[i]);`
+	`}`
 	
-  	for(i = 0;i <(n+1);i++){  //debug
-		printf("%d-->",road[i]);// 0~n
-	}
-	printf("the minium path is %d \n",min_length);
+  	`for(i = 0;i <(n+1);i++){  //debug`
+		`printf("%d-->",road[i]);// 0~n`
+	`}`
+	`printf("the minium path is %d \n",min_length);`
 		
-	for(i=0;i<n;i++){
-		ith = road[i];
-		jth = road[i+1];
-		angle_out = angle_turn(x_addr[ith],y_addr[ith], x_addr[jth],y_addr[jth]);
-		go_length = v[ith][jth];
-		printf("(%d,%d)-->(%d,%d) ,",x_addr[ith],y_addr[ith], x_addr[jth],y_addr[jth]);
-		printf("turn angle: %d ,",angle_out);
-		printf("go length : %d \n",go_length);
-		//angle out  angle ==> buffer
-		if(angle_out>=0){
-			// turn right
-			command  = 'r';
-			sent_c = write(serial_d, &command, 1); // Send command
-			tcdrain(serial_d);
-			usleep(2000000); // Wait for response
-			memset(recv_buf, '\0', BUFLEN);
-			recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message
-			tcdrain(serial_d);
-			int_to_char(tag,angle_out);
-			printf("right %s degree\n",tag);
-			for(j=0;j<3;j++){
-				command = tag[j];
-				sent_c = write(serial_d, &command, 1); // Send command
-				tcdrain(serial_d);
-				usleep(2000000); // Wait for response
-				memset(recv_buf, '\0', BUFLEN);
-				recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message
-				tcdrain(serial_d);
-				printf("%s\n\n",recv_buf);
-			}
-		}
-		else{
-			// turn left
-			command  = 'l';
-			sent_c = write(serial_d, &command, 1); // Send command
-			tcdrain(serial_d);
-			usleep(2000000); // Wait for response
-			memset(recv_buf, '\0', BUFLEN);
-			recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message
-			tcdrain(serial_d);
-			int_to_char(tag,(-1)*angle_out);
-			printf("left %s degree\n",tag);
-			for(j=0;j<3;j++){
-				command = tag[j];
-				sent_c = write(serial_d, &command, 1); // Send command
-				tcdrain(serial_d);
-				usleep(2000000); // Wait for response
-				memset(recv_buf, '\0', BUFLEN);
-				recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message
-				tcdrain(serial_d);
-				printf("%s\n\n",recv_buf);
-			}
-		}
-		//
-		//length out 
-		int_to_char(tag,go_length);
-		printf("forward %s\n",tag);
-		command  = 'f';
-		sent_c = write(serial_d, &command, 1); // Send command
-		tcdrain(serial_d);
-		usleep(2000000); // Wait for response
-		memset(recv_buf, '\0', BUFLEN);
-		recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message
-		tcdrain(serial_d);
-		for(j=0;j<3;j++){
-			command = tag[j];
-			sent_c = write(serial_d, &command, 1); // Send command
-			tcdrain(serial_d);
-			usleep(2000000); // Wait for response
-			memset(recv_buf, '\0', BUFLEN);
-			recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message
-			tcdrain(serial_d);
-			printf("%s\n\n",recv_buf);
-		}
-	}
+	`for(i=0;i<n;i++){`
+		`ith = road[i];`
+		`jth = road[i+1];`
+		`angle_out = angle_turn(x_addr[ith],y_addr[ith], x_addr[jth],y_addr[jth]);`
+		`go_length = v[ith][jth];`
+		`printf("(%d,%d)-->(%d,%d) ,",x_addr[ith],y_addr[ith], x_addr[jth],y_addr[jth]);`
+		`printf("turn angle: %d ,",angle_out);`
+		`printf("go length : %d \n",go_length);`
+		`//angle out  angle ==> buffer`
+		`if(angle_out>=0){`
+			`// turn right`
+			`command  = 'r';`
+			`sent_c = write(serial_d, &command, 1); // Send command`
+			`tcdrain(serial_d);`
+			`usleep(2000000); // Wait for response`
+			`memset(recv_buf, '\0', BUFLEN);`
+			`recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message`
+			`tcdrain(serial_d);`
+			`int_to_char(tag,angle_out);`
+			`printf("right %s degree\n",tag);`
+			`for(j=0;j<3;j++){`
+				`command = tag[j];`
+				`sent_c = write(serial_d, &command, 1); // Send command`
+				`tcdrain(serial_d);`
+				`usleep(2000000); // Wait for response`
+				`memset(recv_buf, '\0', BUFLEN);`
+				`recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message`
+				`tcdrain(serial_d);`
+				`printf("%s\n\n",recv_buf);`
+			`}`
+		`}`
+		`else{`
+			`// turn left`
+			`command  = 'l';`
+			`sent_c = write(serial_d, &command, 1); // Send command`
+			`tcdrain(serial_d);`
+			`usleep(2000000); // Wait for response`
+			`memset(recv_buf, '\0', BUFLEN);`
+			`recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message`
+			`tcdrain(serial_d);`
+			`int_to_char(tag,(-1)*angle_out);`
+			`printf("left %s degree\n",tag);`
+			`for(j=0;j<3;j++){`
+				`command = tag[j];`
+				`sent_c = write(serial_d, &command, 1); // Send command`
+				`tcdrain(serial_d);`
+				`usleep(2000000); // Wait for response`
+				`memset(recv_buf, '\0', BUFLEN);`
+				`recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message`
+				`tcdrain(serial_d);`
+				`printf("%s\n\n",recv_buf);`
+			`}`
+		`}`
+		`//`
+		`//length out `
+		`int_to_char(tag,go_length);`
+		`printf("forward %s\n",tag);`
+		`command  = 'f';`
+		`sent_c = write(serial_d, &command, 1); // Send command`
+		`tcdrain(serial_d);`
+		`usleep(2000000); // Wait for response`
+		`memset(recv_buf, '\0', BUFLEN);`
+		`recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message`
+		`tcdrain(serial_d);`
+		`for(j=0;j<3;j++){`
+			`command = tag[j];`
+			`sent_c = write(serial_d, &command, 1); // Send command`
+			`tcdrain(serial_d);`
+			`usleep(2000000); // Wait for response`
+			`memset(recv_buf, '\0', BUFLEN);`
+			`recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message`
+			`tcdrain(serial_d);`
+			`printf("%s\n\n",recv_buf);`
+		`}`
+	`}`
 	
 
-// restore setting and close
-	tcsetattr(serial_d, TCSANOW, &soptions_org);
-	close(serial_d);
-	return 0;
-}
+`// restore setting and close`
+	`tcsetattr(serial_d, TCSANOW, &soptions_org);`
+	`close(serial_d);`
+	`return 0;`
+`}`
 
-int openserial (char *sdevfile) {
-	int _serial_d = open(sdevfile, O_RDWR | O_NOCTTY);
-	if (_serial_d == -1) perror("Unable to open device\n");
-	return _serial_d;
-}
-int angle_turn(int x1,int y1,int x2,int y2){
-	int Q;
-	int tmp;
-	Q =180*(atan2(x2-x1,y2-y1)/PI);
-	tmp = Q-now_angle;
-	now_angle = Q;
-	if(tmp >=180) tmp = tmp -360;
-	else if(tmp<= -180) tmp = tmp +360;  
-	return tmp;
-}
-
-
-int int_to_char(char *in,int a){
-	int tmp;
-	tmp = a/100;
-	a = a%100;
-	in[0] = tmp + '0';
-	tmp = a/10;
-	a = a%10;
-	in[1] = tmp + '0';
-	in[2] = a + '0';
-	return 0;
-}
+`int openserial (char *sdevfile) {`
+	`int _serial_d = open(sdevfile, O_RDWR | O_NOCTTY);`
+	`if (_serial_d == -1) perror("Unable to open device\n");`
+	`return _serial_d;`
+`}`
+`int angle_turn(int x1,int y1,int x2,int y2){`
+	`int Q;`
+	`int tmp;`
+	`Q =180*(atan2(x2-x1,y2-y1)/PI);`
+	`tmp = Q-now_angle;`
+	`now_angle = Q;`
+	`if(tmp >=180) tmp = tmp -360;`
+	`else if(tmp<= -180) tmp = tmp +360;  `
+	`return tmp;`
+`}`
 
 
-int trace(int gone,int* have_gone,int length,int now_way,int n){
-			int i=0,j=0;
-			if(gone == 0){ //reset all way
-				gone = 1;
-				length = 0;
-				for(i = 0;i<=n;i++){
-					have_gone[i]=0;   //0 mean haven't enter
-				}
-			}
-			if(gone == n){
-					//to check min path
-				if(v[now_way][1] != 0){
-					road[gone] = 1;
-					length = length + v[now_way][1];
-					if(min_length > length){
-						min_length = length;
-						for(i = 0;i <20;i++){  //debug
-						road[i]=road_s[i];
-						printf("%d-->",road[i]);
-						}
-					}
-				}
-				return 0; 
-			}
-			for(i=2;i<=n;i++){  //1 is origin place
-				if(v[now_way][i]!=0 && have_gone[i]==0){
-					have_gone[i] = 1; // let's go i'th place
-					road_s[gone] = i;
-					if((length + v[now_way][i]) < min_length){
-						trace(gone+1,have_gone,length + v[now_way][i],i,n);
-					}
-					have_gone[i] = 0; // let's back way
-				}	
-			}
-			return 0;
-}
+`int int_to_char(char *in,int a){`
+	`int tmp;`
+	`tmp = a/100;`
+	`a = a%100;`
+	`in[0] = tmp + '0';`
+	`tmp = a/10;`
+	`a = a%10;`
+	`in[1] = tmp + '0';`
+	`in[2] = a + '0';`
+	`return 0;`
+`}`
 
-2.車子上跑的code
-clude "simpletools.h"
-#include "servo.h"
-#include "servodiffdrive.h"
-#include "fdserial.h"
-#include "talk.h"
 
-#define PIN_SOUND       26 // pin for the speaker, default=26
-#define PIN_XBEE_RX      0
-#define PIN_XBEE_TX      1
-#define PIN_SERVO_LEFT  16
-#define PIN_SERVO_RIGHT 17
-#define Map_ratio 1     //100 :10cm 
+`int trace(int gone,int* have_gone,int length,int now_way,int n){`
+			`int i=0,j=0;`
+			`if(gone == 0){ //reset all way`
+				`gone = 1;`
+				`length = 0;`
+				`for(i = 0;i<=n;i++){`
+					`have_gone[i]=0;   //0 mean haven't enter`
+				`}`
+			`}`
+			`if(gone == n){`
+					`//to check min path`
+				`if(v[now_way][1] != 0){`
+					`road[gone] = 1;`
+					`length = length + v[now_way][1];`
+					`if(min_length > length){`
+						`min_length = length;`
+						`for(i = 0;i <20;i++){  //debug`
+						`road[i]=road_s[i];`
+						`printf("%d-->",road[i]);`
+						`}`
+					`}`
+				`}`
+				`return 0; `
+			`}`
+			`for(i=2;i<=n;i++){  //1 is origin place`
+				`if(v[now_way][i]!=0 && have_gone[i]==0){`
+					`have_gone[i] = 1; // let's go i'th place`
+					`road_s[gone] = i;`
+					`if((length + v[now_way][i]) < min_length){`
+						`trace(gone+1,have_gone,length + v[now_way][i],i,n);`
+					`}`
+					`have_gone[i] = 0; // let's back way`
+				`}	`
+			`}`
+			`return 0;`
+`}`
 
-int main (void) {
-  int i =0;
-  int length; 
-  char number[4];
-  int ptime;
-	fdserial *xbee;
-	xbee = fdserial_open(PIN_XBEE_RX, PIN_XBEE_TX, 0, 9600);
-	drive_pins(PIN_SERVO_LEFT, PIN_SERVO_RIGHT);
+`2.車子上跑的code`
+`clude "simpletools.h"`
+`#include "servo.h"`
+`#include "servodiffdrive.h"`
+`#include "fdserial.h"`
+`#include "talk.h"`
 
-	pause(1000);
-	putchar(CLS);
-	fdserial_rxFlush(xbee);
+`#define PIN_SOUND       26 // pin for the speaker, default=26`
+`#define PIN_XBEE_RX      0`
+`#define PIN_XBEE_TX      1`
+`#define PIN_SERVO_LEFT  16`
+`#define PIN_SERVO_RIGHT 17`
+`#define Map_ratio 1     //100 :10cm `
+
+`int main (void) {`
+  `int i =0;`
+  `int length; `
+  `char number[4];`
+  `int ptime;`
+	`fdserial *xbee;`
+	`xbee = fdserial_open(PIN_XBEE_RX, PIN_XBEE_TX, 0, 9600);`
+	`drive_pins(PIN_SERVO_LEFT, PIN_SERVO_RIGHT);`
+
+	`pause(1000);`
+	`putchar(CLS);`
+	`fdserial_rxFlush(xbee);`
 	
-	while (1) {
-		char ch = fdserial_rxChar(xbee);
-		fdserial_rxFlush(xbee);
-		switch (ch) {
-			case 'f':
-				print("Forward\n");
-				pause(100);
-				fdserial_txChar(xbee, ch);
-				fdserial_txFlush(xbee);
-				i =0;
-				while(1){
-					char ch = fdserial_rxChar(xbee);
-					fdserial_rxFlush(xbee);
-					if('0'<=ch && ch<='9'){
-						number[i]=ch;
-						i++;
-					}
-            if(i==3){
-              ////////////////function
-              drive_speeds(100,100);
-              printf("number = %d\n",char_to_int(number));
-              ptime  = (1000*Map_ratio*char_to_int(number)*0.667)/104;
-              pause(ptime);
-              drive_speeds(0,0);
-              ///////////////////////////////////
+	`while (1) {`
+		`char ch = fdserial_rxChar(xbee);`
+		`fdserial_rxFlush(xbee);`
+		`switch (ch) {`
+			`case 'f':`
+				`print("Forward\n");`
+				`pause(100);`
+				`fdserial_txChar(xbee, ch);`
+				`fdserial_txFlush(xbee);`
+				`i =0;`
+				`while(1){`
+					`char ch = fdserial_rxChar(xbee);`
+					`fdserial_rxFlush(xbee);`
+					`if('0'<=ch && ch<='9'){`
+						`number[i]=ch;`
+						`i++;`
+					`}`
+            `if(i==3){`
+              `////////////////function`
+              `drive_speeds(100,100);`
+              `printf("number = %d\n",char_to_int(number));`
+              `ptime  = (1000*Map_ratio*char_to_int(number)*0.667)/104;`
+              `pause(ptime);`
+              `drive_speeds(0,0);`
+              `///////////////////////////////////`
               
-            }
-			//		print("%c\n", (char) ch);
-					pause(100);
-					fdserial_txChar(xbee, ch);
-					fdserial_txFlush(xbee);
-					if(i==3)break;
-				}
-				break;
-			case 'l':
-				print("turn left\n");
-				pause(100);
-				fdserial_txChar(xbee, ch);
-				fdserial_txFlush(xbee);
-				i =0;
-				while(1){
-					char ch = fdserial_rxChar(xbee);
-					fdserial_rxFlush(xbee);
-					if('0'<=ch && ch<='9'){
-						number[i]=ch;
-						i++;
-					}
-            if(i==3){
-              ////////////////function
-              drive_speeds(-50,50);
-              ptime = 1000*665*char_to_int(number)/360/104;
-              if(ptime != 0)pause(ptime/2);
-              drive_speeds(0,0);
-              printf("number = %d\n",char_to_int(number));
-              ///////////////////////////////////
+            `}`
+			`//		print("%c\n", (char) ch);`
+					`pause(100);`
+					`fdserial_txChar(xbee, ch);`
+					`fdserial_txFlush(xbee);`
+					`if(i==3)break;`
+				`}`
+				`break;`
+			`case 'l':`
+				`print("turn left\n");`
+				`pause(100);`
+				`fdserial_txChar(xbee, ch);`
+				`fdserial_txFlush(xbee);`
+				`i =0;`
+				`while(1){`
+					`char ch = fdserial_rxChar(xbee);`
+					`fdserial_rxFlush(xbee);`
+					`if('0'<=ch && ch<='9'){`
+						`number[i]=ch;`
+						`i++;`
+					`}`
+            `if(i==3){`
+              `////////////////function`
+              `drive_speeds(-50,50);`
+              `ptime = 1000*665*char_to_int(number)/360/104;`
+              `if(ptime != 0)pause(ptime/2);`
+              `drive_speeds(0,0);`
+              `printf("number = %d\n",char_to_int(number));`
+              `///////////////////////////////////`
               
-            }
-				//	print("%c\n", (char) ch);
-					pause(100);
-					fdserial_txChar(xbee, ch);
-					fdserial_txFlush(xbee);
-					if(i==3)break;
-				}
-				break;
-			case 'r':
-				print("turn right\n");
-				pause(100);
-				fdserial_txChar(xbee, ch);
-				fdserial_txFlush(xbee);
-				i =0;
-				while(1){
-					char ch = fdserial_rxChar(xbee);
-					fdserial_rxFlush(xbee);
-					if('0'<=ch && ch<='9'){
-						number[i]=ch;
-						i++;
-					}
-            if(i==3){
-              ////////////////function
-              drive_speeds(50,-50);
-              ptime = 1000*665*char_to_int(number)/360/104;
-              print("ptime = %d",ptime);
-              if(ptime != 0)pause(ptime/2);
-              drive_speeds(0,0);
-              printf("number = %d\n",char_to_int(number));
-              ///////////////////////////////////
+            `}`
+				`//	print("%c\n", (char) ch);`
+					`pause(100);`
+					`fdserial_txChar(xbee, ch);`
+					`fdserial_txFlush(xbee);`
+					`if(i==3)break;`
+				`}`
+				`break;`
+			`case 'r':`
+				`print("turn right\n");`
+				`pause(100);`
+				`fdserial_txChar(xbee, ch);`
+				`fdserial_txFlush(xbee);`
+				`i =0;`
+				`while(1){`
+					`char ch = fdserial_rxChar(xbee);`
+					`fdserial_rxFlush(xbee);`
+					`if('0'<=ch && ch<='9'){`
+						`number[i]=ch;`
+						`i++;`
+					`}`
+            `if(i==3){`
+              `////////////////function`
+              `drive_speeds(50,-50);`
+              `ptime = 1000*665*char_to_int(number)/360/104;`
+              `print("ptime = %d",ptime);`
+              `if(ptime != 0)pause(ptime/2);`
+              `drive_speeds(0,0);`
+              `printf("number = %d\n",char_to_int(number));`
+              `///////////////////////////////////`
               
-            }
-				//	print("%c\n", (char) ch);
-					pause(100);
-					fdserial_txChar(xbee, ch);
-					fdserial_txFlush(xbee);
-					if(i==3)break;
-				}
-				break;
+            `}`
+				`//	print("%c\n", (char) ch);`
+					`pause(100);`
+					`fdserial_txChar(xbee, ch);`
+					`fdserial_txFlush(xbee);`
+					`if(i==3)break;`
+				`}`
+				`break;`
 
-			default:
-				print("Invalid Command\n");
-				pause(700);
-				print("%c\n", (char) ch);
-				pause(100);
-				fdserial_txChar(xbee, ch);
-				fdserial_txFlush(xbee);
-				break;
-		}
+			`default:`
+				`print("Invalid Command\n");`
+				`pause(700);`
+				`print("%c\n", (char) ch);`
+				`pause(100);`
+				`fdserial_txChar(xbee, ch);`
+				`fdserial_txFlush(xbee);`
+				`break;`
+		`}`
 		
-	}
+	`}`
 
-}
+`}`
 
-int char_to_int(char * a){
-  int tmp,tmp1,tmp2,tmp3;
-  tmp1 = a[0] - '0';
-  tmp2 = a[1] - '0';
-  tmp3 = a[2] - '0';
-  tmp = tmp1*100 + tmp2*10 +tmp3;
-  return tmp;
-}
+`int char_to_int(char * a){`
+  `int tmp,tmp1,tmp2,tmp3;`
+  `tmp1 = a[0] - '0';`
+  `tmp2 = a[1] - '0';`
+  `tmp3 = a[2] - '0';`
+  `tmp = tmp1*100 + tmp2*10 +tmp3;`
+  `return tmp;`
+`}`
 `
 
 
