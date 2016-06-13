@@ -227,19 +227,7 @@ int main (int argc, char *argv[]) {
 	}
 	
 
-/////////////////////////////////////////////////////////////////////////////////////////
-	/*while (1) {
-		
-		printf("Sending command '%c'...\n", command);
-		sent_c = write(serial_d, &command, 1); // Send command
-		tcdrain(serial_d);
-		usleep(2000000); // Wait for response
-		memset(recv_buf, '\0', BUFLEN);
-		recv_c = read(serial_d, recv_buf, BUFLEN); // Get response message
-		tcdrain(serial_d);
-		printf("%s\n\n", recv_buf);
-	}*/
-	// restore setting and close
+// restore setting and close
 	tcsetattr(serial_d, TCSANOW, &soptions_org);
 	close(serial_d);
 	return 0;
