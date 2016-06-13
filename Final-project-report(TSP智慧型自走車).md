@@ -3,7 +3,8 @@ TSP智慧型自走車
 # Introduction
 TSP的目的find a minimum TSP (Travelling Salesman Problem) tour，就是圖上有幾個城鎮，而商人要搭著車車跑過所有城鎮的最短路徑。 實現方法，舉例:用紅色圓形當作起始城鎮和終點城鎮，而藍色圓形當過境城市，兩個城鎮間用綠色線條代表路徑。
 #如何實現
-這邊分成四個部份，第一個部份是影像處理，第二個部份是演算法，第三個部份是Xbee的傳輸，第四個部份則是車子接受訊號並產生反應
+這邊分成四個部份，第一個部份是影像處理，第二個部份是演算法，第三個部份是Xbee的傳輸，第四個部份則是車子接受訊號並產生反應，我的部分主要負責演算法和Xbee和車子的控制。
+
 1. 首先，取得圖片的方式是用webcam空拍要走的圖，在把圖片丟去影像處理，影像處理使用RGB過濾，因為總共有三種顏色，我們可以先濾紅色在濾藍色最後濾綠色，一開始濾紅色，會得到一個白色圓形，這時候我們還沒得到座標，所以使用判斷圓形的function去定位圓心座標，這就是起始座標，接來濾藍色，在做如上步驟，剩下來比較麻煩的就是綠色線段的判斷，綠色的線段判斷非常重要，因為這是兩個點之間有沒有連線的依據。
 綠色線段先用綠色濾圖片，可以在得到一堆白線，但我們不可能只憑白線的座標就判斷兩點之間有無連線，我們想了一個方法，當我們有了圓心座標時，我們從圓心座標畫一個範圍，以方形為範圍也可以，然後沿著方形範圍去尋找切到白線的座標，然後把她存起來，這樣有個好處，假設一個圓形有四條線連接，那我們用這個找法，起碼能找到四個點，但實際上會找到更多的點，因為綠色線條是有寬度的，不過對我們後面要說的方法是不會產生影響的，找完全部圓心周圍方形的點後，那我們可以開始判斷兩個圓形之間是否有連線，這時候就很輕鬆的可以判斷了，假設現在有兩個圓形，每個圓形的方形周圍又有好多點，那我們各找每個圓形方形周圍的點，然後把這兩點之間做search，search的方式，是從一個點的座標，用兩點之間的斜率慢慢search，假設要40次移動才能到另外一個點，那我們判斷search的40個點裡有幾個點有包含到綠色線段，當達到一個界限後，我們就判斷這兩點之間有連線，找完所有兩個點之間的組合，那我們就能找出所有點之間的連結。接下來是要把座標存到Txt檔中，txt檔中存的資訊有所有點的座標，和所有點的連結。
 1. 接下來是演算法，演算法我使用的是branch and bound，延著每條路去走下一點，一直走到完，如果走得完，則代表找到一條能夠走完所有點的路，這時候就去判斷是否為最短路徑，如果比先前走完的路徑還短的話，則把這條路徑存起來，就這樣不斷把所有可能的組合走完，講到這裡，找路的方法跟窮舉法是一樣的，不過我多加了一個限制，如果當下在找的路徑長度已經比最短路徑還長的話，則代表這條路不需要繼續走完，而轉而backtrack其他路徑，這會讓找到最佳路徑的時間更短，演算法是在板子上跑。
@@ -12,21 +13,19 @@ TSP的目的find a minimum TSP (Travelling Salesman Problem) tour，就是圖上
 #影片demo
 https://www.youtube.com/watch?v=YKK04VTwRe0&feature=youtu.be
 #code
-我的部分主要負責演算法和Xbee和車子的控制。
 1. 版子上跑的code
-
- #include <stdio.h>
- #include <string.h>
- #include <stdlib.h> 
- #include <math.h>
- #include <fcntl.h>
- #include <termios.h>
- #include <string.h>
- #include <unistd.h>
- #include <errno.h>
- #include <stdbool.h>
- #include <limits.h>
- #include <sys/select.h>
+.#include <stdio.h>
+.#include <string.h>
+.#include <stdlib.h> 
+.#include <math.h>
+#include <fcntl.h>
+#include <termios.h>
+#include <string.h>
+#include <unistd.h>
+#include <errno.h>
+#include <stdbool.h>
+#include <limits.h>
+#include <sys/select.h>
 
 #define BUFLEN (255)
 #define ZDEBUG (1)
