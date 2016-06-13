@@ -10,14 +10,15 @@ TSP的目的find a minimum TSP (Travelling Salesman Problem) tour，就是圖上
 1. 接下來是演算法，演算法我使用的是branch and bound，延著每條路去走下一點，一直走到完，如果走得完，則代表找到一條能夠走完所有點的路，這時候就去判斷是否為最短路徑，如果比先前走完的路徑還短的話，則把這條路徑存起來，就這樣不斷把所有可能的組合走完，講到這裡，找路的方法跟窮舉法是一樣的，不過我多加了一個限制，如果當下在找的路徑長度已經比最短路徑還長的話，則代表這條路不需要繼續走完，而轉而backtrack其他路徑，這會讓找到最佳路徑的時間更短，演算法是在板子上跑。
 1. 接下來是Xbee傳輸的過程，我參考之前lab用到的code，但是那個code的Xbee是用char這個型態傳資料，所以我之後的處理都是用char來做傳輸，這造成之後我們的成果在傳輸的速度上慢了許多，這算是一大敗筆，傳輸的方式是板子傳送一個char給車子，而車子在回傳一個char給板子，這樣板子就會在傳輸下一個char，用這種方式建立穩定的溝通，而車子一次的動作，需要傳四個char，第一個char代表動作，後面三個char是數字，這代表需要做大的動作，格式為'r','l','f'，分別為右轉左轉前進，車子會先轉到需要轉的角度後，在接收需要前進的距離。
 1. 而車子的掌控，因為複雜的運算都在板子上做完了，車子只要使用servo_speed做出相應的動作就行，這邊轉的角度是用車子的角速度和車子輪圍去計算的，所以準確度算滿高的，而車子前進的距離，則是需要調整比例尺，因為空拍的圖片，座標不代表可以找到正確的距離，這邊就需要當下的微調。
-#影片demo
+
+## 影片demo
 https://www.youtube.com/watch?v=YKK04VTwRe0&feature=youtu.be
-#code
+# #code
 1. 版子上跑的code
-.#include <stdio.h>
-.#include <string.h>
-.#include <stdlib.h> 
-.#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h> 
+#include <math.h>
 #include <fcntl.h>
 #include <termios.h>
 #include <string.h>
